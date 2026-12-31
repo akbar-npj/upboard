@@ -1,7 +1,7 @@
 # Kernel port: UP (CHT01) HAT driver on Ubuntu 24.04 / kernel 6.8
 
 Target: **Ubuntu 24.04 LTS (amd64), kernel 6.8**, run on the UP board itself.
-This replaces the Ubuntu 20.04 / vendor 5.4.0-1.0~upboard5 path in `../README.md`.
+This replaces the Ubuntu 20.04 / vendor 5.4.0-1.0~upboard5 path described in the repo-level README (`../../README.md`).
 
 ## Why not mainline / upstream `pinctrl-upboard`?
 

@@ -12,11 +12,11 @@ It provides **two install paths** and documents the full **upstreaming plan** fo
 
 | Your OS / kernel | Path | One-liner |
 |---|---|---|
-| **Ubuntu 20.04** (original vendor kernel) | Vendor 5.4 — no driver porting needed | `sudo ./scripts/install-on-upboard.sh` |
-| **Ubuntu 24.04** / kernel 6.8 (or any 6.8+ that is not yet mainline 6.18+ with CHT01 support) | Current-kernel DKMS port | `sudo ./port/homeassistant/install-on-upboard.sh` |
+| **Ubuntu 20.04** (original vendor kernel) | Vendor 5.4 — no driver porting needed | `sudo ./upboard-5.4-upboard/scripts/install-on-upboard.sh` |
+| **Ubuntu 24.04** / kernel 6.8 (or any 6.8+ that is not yet mainline 6.18+ with CHT01 support) | Current-kernel DKMS port | `sudo ./upboard-5.4-upboard/port/homeassistant/install-on-upboard.sh` |
 | **A future kernel 6.18+** with CHT01 in mainline | No port needed — only udev rules + groups | Scripts still help: `make_cht01_patch.py` is no longer needed |
 
-> **Prefer the DKMS port** (`port/` path) if you are on Ubuntu 24.04 or later. The vendor 5.4 path is the fallback for systems that must stay on the original firmware.
+> **Prefer the DKMS port** (`upboard-5.4-upboard/port/` path) if you are on Ubuntu 24.04 or later. The vendor 5.4 path is the fallback for systems that must stay on the original firmware.
 
 ---
 
@@ -64,7 +64,7 @@ The UP board's 40-pin HAT is a combination of **SoC-integrated controllers** (Ch
 
 ```
 upboard-5.4-upboard/
-├── README.md                  ← this file
+├── README.md                  ← (detailed fallback doc — start here instead)
 ├── scripts/
 │   ├── install-on-upboard.sh   ← vendor 5.4 kernel + udev installer (for Ubuntu 20.04)
 │   ├── verify-hat.sh           ← read-only post-reboot checks (both paths)
@@ -97,7 +97,7 @@ upboard-5.4-upboard/
 └── docs/                       ← (for pinout diagrams, datasheets etc.)
 ```
 
-> **Note:** `debs/` (the vendor kernel .deb files, ~241 MB) and `port/kernel/pinctrl-upboard/.git` (the upstream DKMS repo) are **not tracked in git**. They are large or easily re-fetched. The installer scripts fetch or build them on the board.
+> **Note:** `debs/` (the vendor kernel .deb files, ~241 MB) and `upboard-5.4-upboard/port/kernel/pinctrl-upboard/.git` (the upstream DKMS repo) are **not tracked in git**. They are large or easily re-fetched. The installer scripts fetch or build them on the board.
 
 ---
 
@@ -108,6 +108,8 @@ upboard-5.4-upboard/
 The vendor pre-built kernel `5.4.0-1.0~upboard5` already contains all HAT drivers. Installing it is the simplest option if you are on Ubuntu 20.04.
 
 ```sh
+cd upboard-5.4-upboard
+
 # BIOS: Main > CRB Setup > CRB Chipset > South Bridge > OS Selection = Intel Linux
 
 # With internet:
@@ -124,7 +126,7 @@ After reboot:
 
 ```sh
 uname -a                      # expect: 5.4.0-1-generic … ~upboard5
-sudo ./scripts/verify-hat.sh  # I2C/SPI/UART/PWM/GPIO/LED presence
+sudo ./upboard-5.4-upboard/scripts/verify-hat.sh  # I2C/SPI/UART/PWM/GPIO/LED presence
 ```
 
 ### Path 2 — DKMS port for current kernels (Ubuntu 24.04 / 6.8+, recommended)
@@ -143,9 +145,11 @@ The DKMS port builds AAEON's `pinctrl-upboard` **v1.2.0** from source against th
 },
 ```
 
-**The patch is a generated artifact** — `port/kernel/make_cht01_patch.py` creates it deterministically. The installer (`port/homeassistant/install-on-upboard.sh`) regenerates it automatically if missing, so a fresh clone always works.
+**The patch is a generated artifact** — `upboard-5.4-upboard/port/kernel/make_cht01_patch.py` creates it deterministically. The installer (`upboard-5.4-upboard/port/homeassistant/install-on-upboard.sh`) regenerates it automatically if missing, so a fresh clone always works.
 
 ```sh
+cd upboard-5.4-upboard
+
 # On the board (Ubuntu 24.04):
 sudo ./port/homeassistant/install-on-upboard.sh
 ```
@@ -168,9 +172,9 @@ dmesg | grep 'compatible upboard id'   # expect: compatible upboard id 0
 cat /sys/class/dmi/id/board_name       # expect: UP-CHT01
 ```
 
-> **Prerequisite:** clone the DKMS tree first (`port/kernel/pinctrl-upboard/`):
+> **Prerequisite:** clone the DKMS tree first:
 > ```sh
-> cd port/kernel
+> cd upboard-5.4-upboard/port/kernel
 > git clone https://github.com/up-division/pinctrl-upboard.git && cd pinctrl-upboard && git checkout v1.2.0
 > ```
 > Or copy it from a USB stick — it is not tracked in this repo.
@@ -192,17 +196,17 @@ Home Assistant has **no native local GPIO/I2C/SPI integration for x86 hosts** (A
 
 ### Custom component: `upboard_hat`
 
-A minimal HA integration (`custom_components/upboard_hat/`) exposes HAT GPIO/PWM/LED lines as HA switch entities via the legacy sysfs API. Supports both **config entry** (UI) and **YAML** setup.
+A minimal HA integration (`upboard-5.4-upboard/port/homeassistant/custom_components/upboard_hat/`) exposes HAT GPIO/PWM/LED lines as HA switch entities via the legacy sysfs API. Supports both **config entry** (UI) and **YAML** setup.
 
-Make the HA config directory the owner of the directory:
+Copy it into the HA config directory:
 
 ```sh
-cp -r port/homeassistant/custom_components/upboard_hat /home/homeassistant/.homeassistant/custom_components/
+cp -r upboard-5.4-upboard/port/homeassistant/custom_components/upboard_hat /home/homeassistant/.homeassistant/custom_components/
 ```
 
 Then restart Home Assistant. The HAT switches appear as `switch.upboard_hat_gpio_17`, `switch.upboard_hat_pwm_0`, etc.
 
-See `port/homeassistant/config/configuration.yaml.snippet` for a complete example.
+See `upboard-5.4-upboard/port/homeassistant/config/configuration.yaml.snippet` for a complete example.
 
 > **Warning:** Pin-mux changes (function ↔ GPIO) are **one-way until reboot** with this pinctrl driver. Plan your pin assignments at boot time.
 
@@ -226,7 +230,7 @@ The HAT driver is **fully open source, GPL-2.0** — every `.c` / `.h` file carr
 
 ### Upstreaming plan
 
-The full procedure to get CHT01 into mainline is in [`port/UPSTREAMING.md`](port/UPSTREAMING.md). In short:
+The full procedure to get CHT01 into mainline is in [`upboard-5.4-upboard/port/UPSTREAMING.md`](upboard-5.4-upboard/port/UPSTREAMING.md). In short:
 
 1. **Fork a 6.18+ kernel tree**
 2. **Port the CHT01 tables** from `files/pinctrl-upboard.c` (pin descriptors, DMI entry, alt-function handling) into the in-tree `drivers/pinctrl/intel/pinctrl-upboard.c`
@@ -256,7 +260,7 @@ Until then, the DKMS driver is the only CHT01 path on any kernel.
 
 ```sh
 # Run all offline checks:
-python3 port/homeassistant/test/check_config.py
+python3 upboard-5.4-upboard/port/homeassistant/test/check_config.py
 ```
 
 ### Needs the physical UP board (not verifiable here)
@@ -268,7 +272,7 @@ python3 port/homeassistant/test/check_config.py
 - Home Assistant opening the sysfs device nodes
 - Real HAT sensor communication (I2C/SPI/UART)
 
-This repo was developed on Fedora Asahi Remix (ARM64) — the UP board is x86-64. See `verify-hat.sh` for the post-reboot checklist to run on the board.
+This repo was developed on Fedora Asahi Remix (ARM64) — the UP board is x86-64. See `upboard-5.4-upboard/scripts/verify-hat.sh` for the post-reboot checklist to run on the board.
 
 ---
 
@@ -284,11 +288,11 @@ The **scripts**, **HA component**, **documentation** and **patch generator** in 
 
 | Document | What it covers |
 |---|---|
-| [`port/UPSTREAMING.md`](port/UPSTREAMING.md) | Open-source evidence, upstream status table, procedure A (mainline kernel) and procedure B (HA side). |
-| [`port/kernel/README.md`](port/kernel/README.md) | DKMS build instructions, CHT01 DMI gap analysis, what is not ported. |
-| [`port/homeassistant/README.md`](port/homeassistant/README.md) | HA-side plan, per-bus device/permission table, installer steps, ADR-0019. |
-| [`port/homeassistant/test/check_config.py`](port/homeassistant/test/check_config.py) | Run offline verification (30 checks, no board needed). |
-| [`scripts/verify-hat.sh`](scripts/verify-hat.sh) | Post-reboot checklist for the board. |
+| [`upboard-5.4-upboard/port/UPSTREAMING.md`](upboard-5.4-upboard/port/UPSTREAMING.md) | Open-source evidence, upstream status table, procedure A (mainline kernel) and procedure B (HA side). |
+| [`upboard-5.4-upboard/port/kernel/README.md`](upboard-5.4-upboard/port/kernel/README.md) | DKMS build instructions, CHT01 DMI gap analysis, what is not ported. |
+| [`upboard-5.4-upboard/port/homeassistant/README.md`](upboard-5.4-upboard/port/homeassistant/README.md) | HA-side plan, per-bus device/permission table, installer steps, ADR-0019. |
+| [`upboard-5.4-upboard/port/homeassistant/test/check_config.py`](upboard-5.4-upboard/port/homeassistant/test/check_config.py) | Run offline verification (30 checks, no board needed). |
+| [`upboard-5.4-upboard/scripts/verify-hat.sh`](upboard-5.4-upboard/scripts/verify-hat.sh) | Post-reboot checklist for the board. |
 | [pinctrl-upboard v1.2.0](https://github.com/up-division/pinctrl-upboard/tree/v1.2.0) | Upstream DKMS repo by AAEON + Bootlin. |
 | [UP community docs](https://github.com/akbar-npj/up-community) | Hardware spec, pinout, Ubuntu 20.04 setup, peripheral how-tos. |
 | [PPA: 5.4-upboard](https://launchpad.net/~up-division/+archive/ubuntu/5.4-upboard) | Vendor kernel 5.4 package archive. |
