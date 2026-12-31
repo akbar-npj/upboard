@@ -1,0 +1,13 @@
+{
+  "domain": "upboard_hat",
+  "name": "UP HAT (CHT01)",
+  "version": "1.0.0",
+  "documentation": "https://github.com/akbar-npj/up-community/blob/main/docs/Hardware_Specification_UP.md",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": [],
+  "config_flow": false,
+  "integration_type": "device",
+  "after_dependencies": []
+}

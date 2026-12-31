@@ -1,0 +1,8 @@
+upboard-extras for Debian
+------------------------
+
+This package do the following:
+* install udev rules to use gpio, i2c, spi and uart from userspace
+  To use this the user must be member of gpio, i2c, spi and dialout group 
+
+ -- Ubilinux Team <ubilinux@emutex.com>  Fri, 27 Oct 2017 08:49:35 +0100

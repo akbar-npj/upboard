@@ -1,0 +1,57 @@
+# UP (CHT01) HAT — Home Assistant configuration snippet.
+# Merge into configuration.yaml. Run port/homeassistant/install-on-upboard.sh
+# on the board first: it installs the DKMS pinctrl-upboard driver, the
+# udev rules and adds the homeassistant user to gpio/leds/spi/i2c/dialout.
+#
+# Home Assistant core has no native local GPIO/I2C/SPI integration for x86.
+# UART and I2C go through the standard integrations below; GPIO/PWM/LEDs
+# come from the upboard_hat custom component (copy custom_components/
+# into the HA config dir). SPI has no core integration — use the spi
+# group for helper scripts, or bridge with ESPHome.
+
+# --- UART: HAT pins 14/15 -> /dev/ttyS5 (8250_dw, DesignWare UART) ---
+# Example: read a GPS / Modbus device. Adjust baudrate and port if your
+# HAT uses a different UART. Check the actual node first: ls -l /dev/ttyS*
+uart:
+  - port: /dev/ttyS5
+    baudrate: 115200
+    name: up_hat_uart
+
+sensor:
+  # Raw serial sensor over the HAT UART (example only)
+  - platform: serial
+    serial_port: /dev/ttyS5
+    baudrate: 115200
+    name: up_hat_serial
+    value_template: "{{ value }}"
+
+# --- I2C: HAT pins 3/5 (bus 1) and 1/13 (bus 2) -----------------------
+# Use any I2C sensor integration (bmp280, bme280, ...) and point it at
+# the right bus. Test on the board first: sudo i2cdetect -y 1
+# No YAML entry needed for the bus itself: i2c-dev is loaded by
+# /etc/modules-load.d/i2c-dev.conf (installed by the installer).
+# The homeassistant user needs the "i2c" group (installer adds it).
+
+# --- GPIO / PWM / LEDs: custom component ------------------------------
+upboard_hat:
+  switches:
+    - kind: gpio
+      ident: "17"
+      name: "HAT GPIO 17"
+    - kind: gpio
+      ident: "22"
+      name: "HAT GPIO 22"
+    - kind: pwm
+      ident: "0"
+      name: "HAT PWM 0"
+    - kind: led
+      ident: "upboard:green:power"
+      name: "UP power LED"
+
+# --- SPI: HAT pins 19-26 (/dev/spi1.0, /dev/spi1.1) --------------------
+# No core SPI integration. Read via a helper script running as a user in
+# the "spi" group (the homeassistant user is added by the installer), or
+# use an ESP32/ESPHome bridge on the header. Example helper (install
+# separately, not part of this snippet):
+# shell_command:
+#   upboard_spi_read: "python3 /usr/local/bin/upboard_spi_read.py"

@@ -1,0 +1,13 @@
+Source: upboard-extras
+Section: misc
+Priority: optional
+Maintainer: Nicola Lunghi <nicola.lunghi@emutex.com>
+Build-Depends: debhelper (>= 9)
+Standards-Version: 3.9.8
+Homepage: https://ubilinux.org
+
+Package: upboard-extras
+Architecture: all
+Depends: ${misc:Depends}
+Description: Miscellaneous files and scripts for ubilinux
+ This package contains misc utilities for ubilinux.

@@ -1,0 +1,8 @@
+# rules to permit access to pwm peripheral from userspace
+# Verbatim from AAEON "pwm udev_v0.3.zip" (up-community/files/PWM rules_udev/99-pwm.rules.txt),
+# which upboard-extras does NOT ship. Keep as-is; do not "improve" without re-testing on hardware.
+SUBSYSTEM=="pwm", ACTION=="add|change", \
+        RUN+="/bin/chgrp -R gpio '/sys%p'", \
+	RUN+="/bin/sh -c 'echo 0 > /sys%p/export'", \
+	RUN+="/bin/sh -c 'echo 1 > /sys%p/export'", \
+	RUN+="/bin/chmod -R g=u '/sys%p'"

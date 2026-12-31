@@ -1,0 +1,18 @@
+diff --git a/files/pinctrl-upboard.c b/files/pinctrl-upboard.c
+index fe582f4..37b11e5 100644
+--- a/files/pinctrl-upboard.c
++++ b/files/pinctrl-upboard.c
+@@ -1277,6 +1277,13 @@ static struct gpio_chip upboard_gpio_chip = {
+ 
+ /* DMI Matches to assign pin mapping driver data */
+ static const struct dmi_system_id upboard_dmi_table[] = {
++	{
++		.ident = STR_ID(BOARD_UP_CHT01),
++		.matches = { /* UP (original, Cherry Trail Z8350) */
++			DMI_EXACT_MATCH(DMI_SYS_VENDOR, "AAEON"),
++			DMI_EXACT_MATCH(DMI_BOARD_NAME, "UP-CHT01"),
++		},
++	},
+ 	{
+ 		.ident = STR_ID(BOARD_UP_APL01),
+ 		.matches = { /* UP SQUARED */

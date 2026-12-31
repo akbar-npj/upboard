@@ -1,0 +1,10 @@
+# Vendor downloads (re-fetch from PPA ppa:up-division/5.4-upboard)
+upboard-5.4-upboard/debs/
+# Nested upstream clone, fetched with git clone in the port README
+upboard-5.4-upboard/port/kernel/pinctrl-upboard/
+__pycache__/
+*.pyc
+
+# Euron Code local tooling (not part of the project)
+.euron/
+EURON.md
